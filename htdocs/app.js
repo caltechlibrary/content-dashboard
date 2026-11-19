@@ -162,9 +162,12 @@ function pageLink(p) {
   return `<div class="page-cell">${link}${redirectBadge}${hiddenBadge}</div>`;
 }
 
-function auditCells(key) {
+const AUDIT_FIELDS = ['links', 'accessibility', 'accuracy'];
+
+// Confluence spaces aren't checked for accessibility, so that view passes a shorter field list
+function auditCells(key, fields = AUDIT_FIELDS) {
   const a = state.audit[key] || {};
-  return ['links', 'accessibility', 'accuracy'].map(field =>
+  return fields.map(field =>
     `<td class="col-audit-check">
       <input type="checkbox" class="audit-cb" aria-label="${field}"
         data-audit-key="${esc(key)}" data-field="${field}"
@@ -174,8 +177,7 @@ function auditCells(key) {
 }
 
 
-function auditTfoot(tbodyId, leadingCols) {
-  const fields = ['links', 'accessibility', 'accuracy'];
+function auditTfoot(tbodyId, leadingCols, fields = AUDIT_FIELDS) {
   return `<tfoot><tr>
     <td colspan="${leadingCols}"></td>
     ${fields.map(f => `<td class="col-audit-check">
@@ -673,6 +675,8 @@ function renderMyResearchGuides() {
 
 
 // View: Confluence Spaces
+const CONFLUENCE_AUDIT_FIELDS = ['links', 'accuracy'];
+
 function renderConfluence() {
   const f = state.confluenceFilters;
   const container = el('view-confluence');
@@ -729,7 +733,7 @@ function renderConfluence() {
     : state.spacesError || 'No spaces match the current filters.';
 
   const rowsHtml = spaces.length === 0
-    ? `<tr><td colspan="6"><div class="empty-state">${esc(emptyMessage)}</div></td></tr>`
+    ? `<tr><td colspan="5"><div class="empty-state">${esc(emptyMessage)}</div></td></tr>`
     : spaces.map(s => `
         <tr data-space-key="${esc(s.spaceKey)}">
           <td title="${esc(s.spaceName)}">${spaceCell(s)}</td>
@@ -742,7 +746,7 @@ function renderConfluence() {
             </select>
           </td>
           ${pagesCell(s)}
-          ${auditCells('space:' + s.spaceKey)}
+          ${auditCells('space:' + s.spaceKey, CONFLUENCE_AUDIT_FIELDS)}
         </tr>`).join('');
 
   const searchBox = (col, label) =>
@@ -757,19 +761,19 @@ function renderConfluence() {
       <div class="table-wrap">
         <table>
           <colgroup>
-            <col style="width:38%"><col style="width:28%"><col style="width:9%">
-            <col style="width:8%"><col style="width:8%"><col style="width:9%">
+            <col style="width:42%"><col style="width:31%"><col style="width:9%">
+            <col style="width:8%"><col style="width:10%">
           </colgroup>
           <thead>
             <tr>
               <th scope="col" class="${sortCls('name', sort)}" data-sort="name"><span class="th-label">Space${sortArrow('name', sort)}</span>${searchBox('space', 'space')}</th>
               <th scope="col" class="${sortCls('owner', sort)}" data-sort="owner"><span class="th-label">Coordinator${sortArrow('owner', sort)}</span>${searchBox('owner', 'owner')}</th>
               <th scope="col" class="${sortCls('pages', sort)}" data-sort="pages"><span class="th-label">Pages${sortArrow('pages', sort)}</span></th>
-              <th scope="col" class="col-audit-check">Links</th><th scope="col" class="col-audit-check">A11y</th><th scope="col" class="col-audit-check">Accuracy</th>
+              <th scope="col" class="col-audit-check">Links</th><th scope="col" class="col-audit-check">Accuracy</th>
             </tr>
           </thead>
           <tbody id="cf-tbody">${rowsHtml}</tbody>
-          ${auditTfoot('cf-tbody', 3)}
+          ${auditTfoot('cf-tbody', 3, CONFLUENCE_AUDIT_FIELDS)}
         </table>
       </div>
     </div>`;
