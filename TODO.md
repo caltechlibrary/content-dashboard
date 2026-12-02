@@ -28,3 +28,9 @@
   - [x] The port for content-dashboard should be part of the content_dashboard.yaml configuration
 
 
+## GitHub
+
+- [ ] issue #3 Add logging for proxy services
+      The middleware proxies to LibGuides API, I need to add logging so we can debug issues that crop up. It should log to standard out so we can view with journalctl when running in production.
+- [ ] issue #4 Add logout button
+      Request from user feedback. Not a high priority since the system does auto-logout.
